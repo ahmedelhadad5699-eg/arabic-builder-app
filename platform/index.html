@@ -4,26 +4,38 @@
 <title>منصة البرمجة العربية</title>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#07111f;color:#eef6ff;line-height:1.6}
-header{padding:28px 18px;background:linear-gradient(135deg,#0b2a4a,#073b4c);text-align:center}
-h1{margin:0 0 6px;font-size:clamp(26px,6vw,40px)}.sub{color:#bfe9ff;font-size:clamp(15px,3.5vw,19px)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#e9f1f6;color:#173a56;line-height:1.8;font-size:17px;padding-bottom:86px}
+.topbar{position:sticky;top:0;z-index:20;background:#f4f9fc;border-bottom:1px solid #cfe0ec;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-weight:700;color:#0e5a6d}
+.topbar .ver{background:#e2f2f5;border:1px solid #bfe0e8;border-radius:999px;padding:2px 12px;font-size:15px}
+header{padding:26px 18px 10px;text-align:center}
+h1{margin:0 0 6px;font-size:clamp(28px,7vw,42px);color:#123a5c}.sub{color:#3d6079;font-size:clamp(16px,4vw,20px)}
 main{max-width:980px;margin:auto;padding:14px}
-.card{background:#0d1d33;border:1px solid #1e3a5f;border-radius:18px;padding:18px;margin:14px 0}
-.step{display:flex;align-items:center;gap:10px}.num{background:#00c2ff;color:#00131f;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
-h2{margin:4px 0 12px;font-size:clamp(20px,4.5vw,26px)}h3{margin:14px 0 6px}
-label{display:block;margin:10px 0;font-weight:600}
-textarea,input{width:100%;padding:14px;border-radius:12px;border:1px solid #2b4d73;background:#081426;color:#fff;font-size:16px;margin-top:6px}
-button{background:#00c2ff;color:#00131f;border:0;border-radius:12px;padding:14px 20px;font-weight:800;font-size:16px;cursor:pointer;margin:6px 0 6px 6px;min-height:52px}
-button.alt{background:#17365c;color:#fff}button:active{transform:scale(.98)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.chip{background:#102a47;border-radius:12px;padding:12px;text-align:center}
-.lang{border:2px solid #00c2ff;background:#0a2c46;border-radius:14px;padding:14px}
-.lang b{font-size:19px}.muted{color:#a9c4de}.ok{color:#7dffb2}.warn{color:#ffd166}
-table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}td,th{border-bottom:1px solid #1e3a5f;padding:9px;text-align:right;white-space:nowrap}
-.pill{display:inline-block;background:#17365c;border-radius:999px;padding:4px 12px;margin:3px}
-.chip{cursor:pointer;border:1px solid #1e3a5f;color:#eef6ff;font-size:15px}.chip:hover{border-color:#00c2ff}.chip.sel{border-color:#7dffb2;background:#0a3a2a}select{width:100%;padding:14px;border-radius:12px;border:1px solid #2b4d73;background:#081426;color:#fff;font-size:16px;margin-top:6px}pre{background:#081426;border:1px solid #1e3a5f;border-radius:12px;padding:12px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px}
-@media(max-width:600px){main{padding:10px}.card{padding:15px}button{width:100%;margin:6px 0}.grid{grid-template-columns:1fr 1fr}}
-</style></head><body>
+.card{background:#fff;border:1px solid #d3e3ee;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(18,58,92,.06)}
+.step{display:flex;align-items:center;gap:12px}.num{background:#0e7c86;color:#fff;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;font-size:18px}
+h2{margin:4px 0 14px;font-size:clamp(22px,5vw,28px);color:#123a5c}h3{margin:16px 0 8px;color:#0e5a6d}
+label{display:block;margin:14px 0;font-weight:700}
+textarea,input,select{width:100%;padding:16px;border-radius:14px;border:1.5px solid #b9d2e2;background:#fbfdff;color:#173a56;font-size:17px;margin-top:8px}
+button{background:#0e7c86;color:#fff;border:0;border-radius:14px;padding:15px 22px;font-weight:800;font-size:17px;cursor:pointer;margin:8px 0 8px 8px;min-height:56px}
+button.alt{background:#e8f2f8;color:#123a5c;border:1px solid #b9d2e2}button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.chip{background:#f2f8fb;border-radius:14px;padding:16px;text-align:center;cursor:pointer;border:1px solid #d3e3ee;color:#173a56;font-size:16px}
+.chip:hover{border-color:#0e7c86}.chip.sel{border-color:#0e7c86;background:#e2f2f5}
+.lang{border:2px solid #0e7c86;background:#f2fafb;border-radius:16px;padding:18px}
+.lang b{font-size:20px}.muted{color:#4a6b83}.ok{color:#0a7a42;font-weight:700}.warn{color:#9a6a00}
+table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}td,th{border-bottom:1px solid #d3e3ee;padding:11px;text-align:right;white-space:nowrap}
+.pill{display:inline-block;background:#e8f2f8;border:1px solid #cfe0ec;border-radius:999px;padding:5px 14px;margin:4px;font-size:16px}
+pre{background:#0f2a44;color:#dff2ff;border-radius:14px;padding:16px;overflow-x:auto;direction:ltr;text-align:left;font-size:14px;line-height:1.6}
+.filecard{border:1.5px solid #d3e3ee;border-radius:16px;padding:16px;margin:12px 0;background:#fbfdff;opacity:0;transform:translateY(8px);transition:all .35s}
+.filecard.show{opacity:1;transform:none}
+.filecard .fname{font-weight:800;font-size:18px;color:#123a5c;direction:ltr;text-align:right}
+.filecard details{margin-top:10px}.filecard summary{cursor:pointer;font-weight:700;color:#0e7c86;padding:8px 0}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid #d3e3ee;display:grid;grid-template-columns:repeat(10,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav a{text-decoration:none;color:#33566e;font-size:12px;text-align:center;padding:6px 0;border-radius:10px}
+.bottomnav a b{display:block;font-size:19px;line-height:1.2}
+.bottomnav a.on{color:#0e7c86;background:#e2f2f5}
+@media(max-width:600px){main{padding:12px}.card{padding:18px}button{width:100%;margin:8px 0}.grid{grid-template-columns:1fr 1fr}body{font-size:17px}}
+</style></head><body id="top">
+<div class="topbar"><span>✦ منصة البرمجة العربية</span><span class="ver">نسخة GitHub — نفس تصميم المساحة</span><span>🔍 أوامر</span></div>
 <header><h1>منصة البرمجة العربية</h1>
 <div class="sub">اكتب بالمصري، المنصة تحلّل المطلوب، تختار اللغات المناسبة، وتبني مشروعاً كاملاً بملفاته</div><div><span class="pill">نسخة GitHub مثل المساحة</span><span class="pill">59 لغة</span><span class="pill">بناء فوري</span><span class="pill">بيانات على جهازك</span></div></header>
 <main>
@@ -38,23 +50,23 @@ table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}td,th{bo
 <section class="card" id="analysisCard"><div class="step"><span class="num">2</span><h2>تحليل المطلوب — عدّله قبل البناء</h2></div>
 <div id="analysis"><p class="muted">اضغط «حلّل المطلوب» وهنعرض فهمنا هنا: نوع المشروع والأقسام والحقول والحسابات والحالات والصلاحيات. لو الوصف غامض هنسألك بدل ما نخترع.</p></div></section>
 
-<section class="card"><div class="step"><span class="num">3</span><h2>اللغات المختارة وملفات المشروع الكاملة</h2></div>
+<section class="card" id="langsCard"><div class="step"><span class="num">3</span><h2>اللغات المختارة وملفات المشروع الكاملة</h2></div>
 <div id="langs"><p class="muted">بعد التحليل هنختار تركيبة لغات مناسبة لمشروعك ونشرح ليه بالمصري، والمشروع هيتولد كاملاً بعدد الملفات المناسب لطبيعته.</p></div>
 <p class="warn">بصراحة: التشغيل الحي جوه المتصفح بـ JavaScript وHTML وCSS. باقي اللغات ملفات كاملة تشتغل بره المنصة على جهازك أو سيرفرك، مش تشغيل حي هنا.</p>
 <div id="downloads"></div></section>
 
-<section class="card"><div class="step"><span class="num">4</span><h2>التطبيق المتولد — جرّبه هنا</h2></div>
+<section class="card" id="previewCard"><div class="step"><span class="num">4</span><h2>التطبيق المتولد — جرّبه هنا</h2></div>
 <div id="preview"><p class="muted">ابني الأول عشان يظهر هنا.</p></div>
 <button class="alt" onclick="downloadApp()">نزّل التطبيق كملف واحد</button></section>
 
-<section class="card"><h2>كل لغات البرمجة العالمية (<span id="langCount"></span>) — بدون استثناء</h2>
+<section class="card" id="catalogCard"><h2>كل لغات البرمجة العالمية (<span id="langCount"></span>) — بدون استثناء</h2>
 <p class="muted">دوس على أي لغة عشان تشوف مجالها وامتداد ملفها وقالب مشروعها الحقيقي، وتقدر تضيفها لتركيبة مشروعك أو تنزّل قالبها كاملاً. المنصة بتختار التركيبة المناسبة تلقائياً حسب تحليل المطلوب، وانت تقدر تختار أي لغة يدوياً.</p>
 <label>ابحث عن لغة<input id="langSearch" placeholder="مثال: Rust أو بايثون أو موبايل" oninput="renderCatalog()"></label>
 <div class="grid" id="allLangs"></div>
 <div id="langDetail"></div>
 <p class="warn">بصراحة: التشغيل الحي جوه المتصفح بـ JavaScript وHTML وCSS بس. كل باقي اللغات ملفات كاملة حقيقية تشتغل على جهازك أو سيرفرك بره المنصة، مش تشغيل حي هنا.</p></section>
 
-<section class="card"><h2>التطوير الذاتي المستمر — المنصة بتطوّر نفسها</h2>
+<section class="card" id="selfCard"><h2>التطوير الذاتي المستمر — المنصة بتطوّر نفسها</h2>
 <div id="selfImprove"></div>
 <button onclick="runSelfReview(true)">راجع وحسّن دلوقتي</button>
 <button class="alt" onclick="rollbackSelf()">تراجع عن آخر تحسين</button>
@@ -136,7 +148,10 @@ function langTemplate(l,a){
  "Python":`sections = ${JSON.stringify(a?a.sections.map(s=>({name:s.name,fields:s.fields})):[])}\n\ndef total(qty, price):\n    return qty * price\n\nif __name__ == "__main__":\n    print("${app}", sections)\n`,
  "JavaScript":`const sections=${JSON.stringify(a?a.sections.map(s=>({name:s.name,fields:s.fields})):[])};\nfunction total(qty,price){return qty*price}\nconsole.log("${app}",sections);\n`,
  "TypeScript":`interface Section{name:string;fields:string[]}\nconst sections:Section[]=${JSON.stringify(a?a.sections.map(s=>({name:s.name,fields:s.fields})):[])};\nconst total=(qty:number,price:number):number=>qty*price;\nconsole.log("${app}",sections);\n`,
- "HTML":`<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${app}</title></head>\n<body><h1>${app}</h1><p>${type}</p></body></html>\n`,
+ "HTML":`<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${app}</title></head>\n<body><h1>${app}</h1><p>${type}</p><nav class="bottomnav">
+<a class="on" href="#top"><b>⌂</b>البناء</a><a href="#analysisCard"><b>◈</b>الإثبات</a><a href="#langsCard"><b>⬢</b>تركيبي</a><a href="#langsCard"><b>☀</b>يومي</a><a href="#langsCard"><b>▦</b>تقارير</a><a href="#previewCard"><b>⬣</b>بوابة</a><a href="#catalogCard"><b>▤</b>مستند</a><a href="#catalogCard"><b>✓</b>موافقة</a><a href="#selfCard"><b>✎</b>مهام</a><a href="#selfCard"><b>☰</b>المزيد</a>
+</nav>
+</body></html>\n`,
  "CSS":`body{font-family:system-ui;background:#07111f;color:#eef6ff;margin:0;padding:20px}h1{text-align:center}\n`,
  "SQL":`-- جداول ${app}\n${a?a.sections.map(s=>`CREATE TABLE IF NOT EXISTS "${s.name}" (id INTEGER PRIMARY KEY, ${s.fields.map(f=>`"${f}" TEXT`).join(", ")});`).join("\n"):"CREATE TABLE records (id INTEGER PRIMARY KEY, name TEXT);"}\n`,
  "Java":`public class Main {\n  public static void main(String[] args) {\n    System.out.println("${app} — ${type}");\n  }\n}\n`,
@@ -254,10 +269,15 @@ function renderLangs(){
  document.getElementById('langs').innerHTML='<div class="grid">'+analysis.stack.map(([l,why])=>
   `<div class="lang"><b>${l}</b><p class="muted">${why}</p></div>`).join('')+'</div>';
  const files=projectFiles();
+ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
  document.getElementById('downloads').innerHTML=
-  `<h3>المشروع الكامل: ${files.length} ملف</h3><p>${files.map(f=>`<span class="pill">${f.name}</span>`).join('')}</p>
+  `<h3>الملفات اللي بتتبنى قدامك: ${files.length} ملف</h3>
    <button onclick="downloadZip()">نزّل المشروع كاملاً ZIP</button>`+
-  files.map((f,i)=>`<button class="alt" onclick="downloadFile(${i})">نزّل ${f.name}</button>`).join('');
+  files.map((f,i)=>`<div class="filecard" id="file${i}"><div class="fname">📄 ${f.name}</div>
+   <div class="muted">${f.body.split('\n').length} سطر — ${(new Blob([f.body]).size/1024).toFixed(1)}KB</div>
+   <details><summary>افتح الكود</summary><pre>${esc(f.body)}</pre></details>
+   <button class="alt" onclick="downloadFile(${i})">نزّل الملف ده</button></div>`).join('');
+ files.forEach((f,i)=>setTimeout(()=>{const el=document.getElementById('file'+i);if(el)el.classList.add('show')},120*i));
 }
 function projectFiles(){
  const a=analysis; if(!a) return [];
