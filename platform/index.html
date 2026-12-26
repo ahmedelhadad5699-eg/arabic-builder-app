@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة البرمجة العربية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#07111f;color:#eef6ff}
+header{padding:20px;background:linear-gradient(135deg,#0b2a4a,#073b4c)}h1{margin:0 0 6px;font-size:28px}.sub{color:#bfe9ff}
+main{max-width:980px;margin:auto;padding:16px}.card{background:#0d1d33;border:1px solid #1e3a5f;border-radius:16px;padding:16px;margin:14px 0}
+textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b4d73;background:#081426;color:#fff;font-size:16px}
+button{background:#00c2ff;color:#00131f;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;margin:6px 0 6px 6px}
+button.alt{background:#17365c;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chip{background:#102a47;border-radius:12px;padding:12px}.muted{color:#a9c4de}.ok{color:#7dffb2}pre{white-space:pre-wrap;background:#050d18;padding:12px;border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #1e3a5f;padding:8px;text-align:right}
+</style></head><body>
+<header><h1>منصة البرمجة العربية</h1><div class="sub">اكتب بالمصري، والمنصة تبني لك تطبيقاً يشتغل على جهازك. نسخة GitHub القابلة للفتح — V80</div></header>
+<main>
+<section class="card"><h2>ابني تطبيقك</h2>
+<label>اسم التطبيق<input id="appName" value="تطبيقي"></label>
+<label>اوصف بالمصري<textarea id="desc" rows="4">عاوز تطبيق محل: منتجات فيها اسم وسعر وكمية بالمخزن، وطلبات فيها العميل والمنتج والكمية والإجمالي، ولما أبيع ينقص المخزن</textarea></label>
+<label>لغة البرمجة<select id="lang"></select></label>
+<button onclick="build()">ابني دلوقتي</button><button class="alt" onclick="downloadApp()">نزّل التطبيق كملف واحد</button>
+<p class="muted">البيانات بتتحفظ على الجهاز ده بس. مفيش مزامنة ولا دفع حقيقي في نسخة GitHub دي.</p>
+<div id="result"></div></section>
+<section class="card"><h2>لغات البرمجة العالمية</h2><div class="grid" id="langs"></div>
+<p class="muted">JavaScript وHTML وCSS بيشتغلوا في المعاينة. باقي اللغات قالب وهيكل مشروع للتصدير والتشغيل بره المنصة.</p></section>
+<section class="card"><h2>التطبيق المتولد</h2><div id="preview"><p class="muted">ابني الأول عشان يظهر هنا.</p></div></section>
+</main>
+<script>
+const LANGS=["Python","JavaScript","TypeScript","Java","C#","PHP","Ruby","Go","Rust","C","C++","Assembly","Kotlin","Swift","Dart","HTML","CSS","SQL","PL/SQL","T-SQL","R","Julia","MATLAB","GDScript","Lua","Solidity","Scala","Haskell","Elixir","Erlang","Perl","COBOL","Fortran"];
+const sel=document.getElementById('lang');LANGS.forEach(l=>{let o=document.createElement('option');o.textContent=l;sel.appendChild(o)});sel.value="JavaScript";
+document.getElementById('langs').innerHTML=LANGS.map(l=>`<div class="chip">${l}</div>`).join('');
+let app=null;
+function sectionsFrom(t){const s=[];const map=[["منتجات",["اسم","سعر","كمية بالمخزن"]],["طلبات",["العميل","المنتج","الكمية","الإجمالي"]],["عملاء",["الاسم","الموبايل"]],["مصروفات",["البيان","المبلغ","التاريخ"]],["حجوزات",["الاسم","المعاد"]],["كتب",["العنوان","المؤلف"]]];
+map.forEach(([n,f])=>{if(t.includes(n.slice(0,4))||t.includes(n))s.push({name:n,fields:f,rows:[]})});
+return s.length?s:[{name:"سجلات",fields:["الاسم","ملاحظات"],rows:[]}]}
+function build(){const name=document.getElementById('appName').value.trim()||"تطبيقي";const desc=document.getElementById('desc').value;
+app={name,desc,lang:sel.value,sections:sectionsFrom(desc)};localStorage.setItem('arabic-platform-app',JSON.stringify(app));render();
+document.getElementById('result').innerHTML=`<p class="ok">اتبنّى «${name}» بلغة ${app.lang}: ${app.sections.map(s=>s.name).join('، ')}</p>`}
+function render(){if(!app)return;document.getElementById('preview').innerHTML=app.sections.map((s,i)=>`<h3>${s.name}</h3>
+<table><tr>${s.fields.map(f=>`<th>${f}</th>`).join('')}<th></th></tr>${s.rows.map((r,j)=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}<td><button class="alt" onclick="delRow(${i},${j})">مسح</button></td></tr>`).join('')}</table>
+<div class="grid">${s.fields.map((f,k)=>`<input id="f${i}-${k}" placeholder="${f}">`).join('')}</div><button onclick="addRow(${i})">إضافة ${s.name}</button>`).join('')}
+function addRow(i){const s=app.sections[i];const row=s.fields.map((f,k)=>document.getElementById(`f${i}-${k}`).value);
+if(s.name==="طلبات"){const q=+row[2]||0;const p=app.sections.find(x=>x.name==="منتجات");
+if(p){const prod=p.rows.find(r=>r[0]===row[1]);if(prod){if((+prod[2]||0)<q){alert("الكمية مش كفاية بالمخزن");return}prod[2]=(+prod[2]||0)-q;row[3]=q*(+prod[1]||0)}}}
+s.rows.push(row);localStorage.setItem('arabic-platform-app',JSON.stringify(app));render()}
+function delRow(i,j){app.sections[i].rows.splice(j,1);localStorage.setItem('arabic-platform-app',JSON.stringify(app));render()}
+function downloadApp(){if(!app)build();const blob=new Blob([document.documentElement.outerHTML],{type:'text/html'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=app.name+'.html';a.click()}
+try{app=JSON.parse(localStorage.getItem('arabic-platform-app'));render()}catch(e){}
+</script></body></html>
