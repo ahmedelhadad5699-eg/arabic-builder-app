@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطبيقي — نسخة صاحب الشغل</title>
+<style>
+:root{--bg:#0b1220;--card:#131c30;--line:#24314f;--txt:#eef2ff;--mut:#9fb0d0;--acc:#00c2ff;--gold:#f5c542;--bad:#ff6b6b;--ok:#2ee6a8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:16px;background:linear-gradient(135deg,#0e1a33,#123);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:var(--mut);font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
+button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer}
+button.on{background:var(--acc);color:#03202e;font-weight:700;border-color:var(--acc)}
+button.primary{background:var(--gold);color:#2a1e00;font-weight:700;border-color:var(--gold)}
+main{padding:0 16px 40px;max-width:900px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{font-size:20px;display:block}.stat span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input,select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0d1628;color:var(--txt);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mut)} .del{color:var(--bad)} .rowbtns{display:flex;gap:6px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:160px}
+.empty{color:var(--mut);text-align:center;padding:24px}
+@media print{nav,.toolbar,.no-print{display:none}body{background:#fff;color:#000}.card,.stat{border-color:#999;background:#fff}th{color:#333}}
+</style>
+</head>
+<body>
+<header>
+<h1>تطبيقي — نسخة صاحب الشغل 🔒</h1>
+<p>نسخة خاصة بيك انت بس. البيانات بتتحفظ على جهازك، ومفيش نشر عام ولا عملاء.</p>
+</header>
+<nav id="tabs"></nav>
+<main>
+<div class="stats" id="stats"></div>
+<div class="toolbar">
+<input id="search" placeholder="ابحث بالاسم أو الرقم…">
+<button onclick="window.print()">🖨️ طباعة</button>
+<button onclick="exportData()">⬇️ نسخة بيانات</button>
+<label style="margin:0"><button onclick="document.getElementById('imp').click()">⬆️ استيراد</button></label>
+<input type="file" id="imp" accept=".json" hidden>
+</div>
+<div class="card no-print">
+<h3 id="formTitle" style="margin-top:0">إضافة جديد</h3>
+<div class="grid" id="formFields"></div>
+<div style="margin-top:12px;display:flex;gap:8px">
+<button class="primary" id="saveBtn">حفظ</button>
+<button id="cancelBtn" hidden>إلغاء التعديل</button>
+</div>
+<p id="msg" style="color:var(--ok);min-height:20px"></p>
+</div>
+<div class="card"><div id="tableWrap"></div></div>
+</main>
+<script>
+const SECTIONS={
+ products:{label:"المنتجات",fields:[["name","اسم المنتج","text"],["price","السعر","number"],["qty","الكمية بالمخزون","number"]]},
+ orders:{label:"الطلبات",fields:[["customer","اسم العميل","text"],["item","المنتج","text"],["qty","الكمية","number"],["price","سعر الوحدة","number"],["paid","المدفوع","number"],["status","الحالة","select:جديد,بيتحضر,اتسلم,ملغي"]]},
+ customers:{label:"العملاء",fields:[["name","الاسم","text"],["phone","الموبايل","tel"],["note","ملاحظة","text"]]},
+ expenses:{label:"المصروفات",fields:[["name","البند","text"],["amount","المبلغ","number"],["date","التاريخ","date"]]}
+};
+let db=JSON.parse(localStorage.getItem("ownerAppV1")||"null")||{products:[],orders:[],customers:[],expenses:[]};
+let cur="products",editId=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("ownerAppV1",JSON.stringify(db))}
+function money(n){return (Number(n)||0).toLocaleString("ar-EG")+" ج"}
+function renderTabs(){$("tabs").innerHTML=Object.entries(SECTIONS).map(([k,s])=>`<button class="${k===cur?'on':''}" onclick="cur='${k}';editId=null;render()">${s.label} (${db[k].length})</button>`).join("")}
+function renderStats(){
+ const sales=db.orders.filter(o=>o.status!=="ملغي").reduce((a,o)=>a+(o.qty*o.price||0),0);
+ const paid=db.orders.filter(o=>o.status!=="ملغي").reduce((a,o)=>a+(Number(o.paid)||0),0);
+ const exp=db.expenses.reduce((a,e)=>a+(Number(e.amount)||0),0);
+ const stock=db.products.reduce((a,p)=>a+(Number(p.qty)||0),0);
+ $("stats").innerHTML=[["إجمالي الطلبات",money(sales)],["المتحصل",money(paid)],["المتبقي عند العملاء",money(sales-paid)],["المصروفات",money(exp)],["صافي تقريبي",money(paid-exp)],["قطع بالمخزون",stock]]
+ .map(([t,v])=>`<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("");
+}
+function renderForm(){
+ const s=SECTIONS[cur];$("formTitle").textContent=(editId?"تعديل ":"إضافة ")+s.label;
+ $("formFields").innerHTML=s.fields.map(([k,label,type])=>{
+  if(type.startsWith("select:"))return `<div><label>${label}</label><select id="f_${k}">${type.slice(7).split(",").map(o=>`<option>${o}</option>`).join("")}</select></div>`;
+  return `<div><label>${label}</label><input id="f_${k}" type="${type}"></div>`}).join("");
+ if(editId){const r=db[cur].find(x=>x.id===editId);s.fields.forEach(([k])=>$("f_"+k).value=r[k]??"")}
+ $("cancelBtn").hidden=!editId;
+}
+function extraCols(r){
+ if(cur==="orders"){const t=(r.qty*r.price)||0;return `<td>${money(t)}</td><td>${money(t-(Number(r.paid)||0))}</td>`}
+ if(cur==="products")return `<td>${money((r.price*r.qty)||0)}</td>`;
+ return "";
+}
+function renderTable(){
+ const s=SECTIONS[cur],q=$("search").value.trim();
+ const rows=db[cur].filter(r=>!q||JSON.stringify(r).includes(q));
+ if(!rows.length){$("tableWrap").innerHTML=`<div class="empty">لسه مفيش بيانات في ${s.label}. ضيف أول سجل من فوق.</div>`;return}
+ const heads=s.fields.map(f=>`<th>${f[1]}</th>`).join("")+(cur==="orders"?"<th>الإجمالي</th><th>المتبقي</th>":cur==="products"?"<th>قيمة المخزون</th>":"");
+ $("tableWrap").innerHTML=`<table><tr>${heads}<th class="no-print"></th></tr>`+rows.map(r=>
+ `<tr>${s.fields.map(([k,,t])=>`<td>${t==="number"&&["price","paid","amount"].includes(k)?money(r[k]):(r[k]??"")}</td>`).join("")}${extraCols(r)}
+ <td class="no-print"><div class="rowbtns"><button onclick="editRec('${r.id}')">تعديل</button><button class="del" onclick="delRec('${r.id}')">مسح</button></div></td></tr>`).join("")+"</table>";
+}
+function render(){renderTabs();renderStats();renderForm();renderTable()}
+$("saveBtn").onclick=()=>{
+ const s=SECTIONS[cur],rec={id:editId||Date.now().toString(36)};
+ for(const [k,label,type] of s.fields){let v=$("f_"+k).value.trim();
+  if(type==="number"){v=Number(v);if(isNaN(v)||v<0){$("msg").textContent="راجع «"+label+"»: لازم رقم صفر أو أكتر.";$("msg").style.color="var(--bad)";return}}
+  rec[k]=v}
+ if(!String(rec[s.fields[0][0]]).trim()){$("msg").textContent="اكتب "+s.fields[0][1]+" الأول.";$("msg").style.color="var(--bad)";return}
+ if(editId)db[cur]=db[cur].map(x=>x.id===editId?rec:x);else db[cur].unshift(rec);
+ editId=null;save();render();$("msg").style.color="var(--ok)";$("msg").textContent="اتحفظ ✅";
+};
+$("cancelBtn").onclick=()=>{editId=null;render()};
+$("search").oninput=renderTable;
+function editRec(id){editId=id;render();window.scrollTo({top:0,behavior:"smooth"})}
+function delRec(id){if(confirm("متأكد تمسح السجل ده؟")){db[cur]=db[cur].filter(x=>x.id!==id);save();render()}}
+function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.download="owner-app-data.json";a.click()}
+$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);
+ for(const k of Object.keys(SECTIONS))if(!Array.isArray(d[k]))throw 0;
+ if(confirm("استيراد النسخة دي هيستبدل البيانات الحالية. أكمل؟")){db=d;save();render();alert("اتستوردت ✅")}}
+ catch(_){alert("الملف ده مش نسخة بيانات صحيحة.")}})};
+render();
+</script>
+</body>
+</html>
