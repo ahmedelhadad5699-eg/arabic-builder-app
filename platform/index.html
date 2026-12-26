@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}td,th{bo
 @media(max-width:600px){main{padding:10px}.card{padding:15px}button{width:100%;margin:6px 0}.grid{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <header><h1>منصة البرمجة العربية</h1>
-<div class="sub">اكتب بالمصري، المنصة تحلّل المطلوب، تختار اللغات المناسبة، وتبني مشروعاً كاملاً بملفاته</div></header>
+<div class="sub">اكتب بالمصري، المنصة تحلّل المطلوب، تختار اللغات المناسبة، وتبني مشروعاً كاملاً بملفاته</div><div><span class="pill">نسخة GitHub مثل المساحة</span><span class="pill">59 لغة</span><span class="pill">بناء فوري</span><span class="pill">بيانات على جهازك</span></div></header>
 <main>
 <section class="card"><div class="step"><span class="num">1</span><h2>اوصف اللي عاوزه بالمصري</h2></div>
 <label>اسم التطبيق<input id="appName" value="تطبيقي"></label>
@@ -222,7 +222,7 @@ const DOMAINS=[
   sections:[["بيانات",["البيان","القيمة","التاريخ"]]],calcs:["المجموع والمتوسط تلقائياً"],states:[],roles:["المالك: كل حاجة"]}
 ];
 let analysis=null, app=null;
-function analyze(){
+function analyze(fromBuild){
  let desc=document.getElementById('desc').value.trim();
  for(const [from,to] of Object.entries(selfState.synonyms)) desc=desc.split(from).join(to);
  const name=document.getElementById('appName').value.trim()||"تطبيقي";
@@ -236,7 +236,7 @@ function analyze(){
  analysis={name,desc,type:base.type,stack:base.stack,sections:base.sections.map(s=>({name:s[0],fields:[...s[1]],rows:[]})),
    calcs:base.calcs,states:base.states,roles:base.roles,questions};
  renderAnalysis(); renderLangs();
- document.getElementById('analysisCard').scrollIntoView({behavior:'smooth'});
+ if(!fromBuild)document.getElementById('analysisCard').scrollIntoView({behavior:'smooth'});
  return analysis;
 }
 function renderAnalysis(){
@@ -322,19 +322,21 @@ function zipDownload(files,filename){
  a.download=filename;a.click();
 }
 function build(){
- if(!analysis) analyze();
+ analyze(true);
  analysis.sections.forEach((s,i)=>{
    const el=document.getElementById('sec'+i);
    if(el&&el.value.trim()) s.fields=el.value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
  });
  renderLangs();
  app={name:analysis.name,type:analysis.type,sections:analysis.sections};
+ const prod=app.sections.find(x=>x.name==='منتجات'); if(prod&&!prod.rows.length)prod.rows=[['عسل طبيعي','200','20'],['مربى فراولة','80','15']];
+ const cust=app.sections.find(x=>x.name==='عملاء'); if(cust&&!cust.rows.length)cust.rows=[['عميل تجريبي','01000000000']];
  localStorage.setItem('arabic-platform-app',JSON.stringify(app));
  recordBuild();
  render();
  document.getElementById('result').innerHTML=
-  `<p class="ok">اتبنّى «${app.name}» (${app.type}) بأقسام: ${app.sections.map(s=>s.name).join('، ')} — وبلغات: ${analysis.stack.map(s=>s[0]).join(' + ')} — والمشروع الكامل ${projectFiles().length} ملف جاهز للتنزيل ZIP</p>`;
- document.getElementById('preview').scrollIntoView({behavior:'smooth'});
+  `<p class="ok">اتبنّى «${app.name}» (${app.type}) بأقسام: ${app.sections.map(s=>s.name).join('، ')} — وبلغات: ${analysis.stack.map(s=>s[0]).join(' + ')} — والمشروع الكامل ${projectFiles().length} ملف جاهز للتنزيل ZIP. التطبيق شغال تحت في خطوة 4 بمنتجات جاهزة للتجربة، جرّب تضيف طلب وشوف الإجمالي وخصم المخزن.</p>`;
+ document.getElementById('result').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function render(){
  if(!app)return;
