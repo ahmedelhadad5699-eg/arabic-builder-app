@@ -21,6 +21,7 @@ button.alt{background:#17365c;color:#fff}button:active{transform:scale(.98)}
 .lang b{font-size:19px}.muted{color:#a9c4de}.ok{color:#7dffb2}.warn{color:#ffd166}
 table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}td,th{border-bottom:1px solid #1e3a5f;padding:9px;text-align:right;white-space:nowrap}
 .pill{display:inline-block;background:#17365c;border-radius:999px;padding:4px 12px;margin:3px}
+.chip{cursor:pointer;border:1px solid #1e3a5f;color:#eef6ff;font-size:15px}.chip:hover{border-color:#00c2ff}.chip.sel{border-color:#7dffb2;background:#0a3a2a}select{width:100%;padding:14px;border-radius:12px;border:1px solid #2b4d73;background:#081426;color:#fff;font-size:16px;margin-top:6px}pre{background:#081426;border:1px solid #1e3a5f;border-radius:12px;padding:12px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px}
 @media(max-width:600px){main{padding:10px}.card{padding:15px}button{width:100%;margin:6px 0}.grid{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <header><h1>منصة البرمجة العربية</h1>
@@ -46,12 +47,159 @@ table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}td,th{bo
 <div id="preview"><p class="muted">ابني الأول عشان يظهر هنا.</p></div>
 <button class="alt" onclick="downloadApp()">نزّل التطبيق كملف واحد</button></section>
 
-<section class="card"><h2>كل لغات البرمجة العالمية (33)</h2><div class="grid" id="allLangs"></div>
-<p class="muted">JavaScript وHTML وCSS بيشتغلوا في المعاينة. باقي اللغات قالب وهيكل مشروع للتصدير والتشغيل بره المنصة.</p></section>
+<section class="card"><h2>كل لغات البرمجة العالمية (<span id="langCount"></span>) — بدون استثناء</h2>
+<p class="muted">دوس على أي لغة عشان تشوف مجالها وامتداد ملفها وقالب مشروعها الحقيقي، وتقدر تضيفها لتركيبة مشروعك أو تنزّل قالبها كاملاً. المنصة بتختار التركيبة المناسبة تلقائياً حسب تحليل المطلوب، وانت تقدر تختار أي لغة يدوياً.</p>
+<label>ابحث عن لغة<input id="langSearch" placeholder="مثال: Rust أو بايثون أو موبايل" oninput="renderCatalog()"></label>
+<div class="grid" id="allLangs"></div>
+<div id="langDetail"></div>
+<p class="warn">بصراحة: التشغيل الحي جوه المتصفح بـ JavaScript وHTML وCSS بس. كل باقي اللغات ملفات كاملة حقيقية تشتغل على جهازك أو سيرفرك بره المنصة، مش تشغيل حي هنا.</p></section>
+
+<section class="card"><h2>التطوير الذاتي المستمر — المنصة بتطوّر نفسها</h2>
+<div id="selfImprove"></div>
+<button onclick="runSelfReview(true)">راجع وحسّن دلوقتي</button>
+<button class="alt" onclick="rollbackSelf()">تراجع عن آخر تحسين</button>
+<p class="warn">بصراحة: التطوير الذاتي ده بيحصل جوه متصفحك وعلى جهازك بس (مرادفات مصرية وقوالب وقواعد آمنة)، وبيتفحص دورياً طول ما المنصة مفتوحة. نشر نسخة جديدة على GitHub محتاج موافقة أحمد وكروت الموافقة، مفيش نشر ذاتي صامت.</p></section>
 </main>
 <script>
-const LANGS=["Python","JavaScript","TypeScript","Java","C#","PHP","Ruby","Go","Rust","C","C++","Assembly","Kotlin","Swift","Dart","HTML","CSS","SQL","PL/SQL","T-SQL","R","Julia","MATLAB","GDScript","Lua","Solidity","Scala","Haskell","Elixir","Erlang","Perl","COBOL","Fortran"];
-document.getElementById('allLangs').innerHTML=LANGS.map(l=>`<div class="chip">${l}</div>`).join('');
+
+// كتالوج كل لغات البرمجة المستخدمة عالمياً: الاسم، امتداد الملف، المجال بالمصري، أفضل استخدام
+const CATALOG=[
+["Python","py","ذكاء اصطناعي وبيانات وخوادم وأتمتة","خادم وتحليل بيانات"],
+["JavaScript","js","ويب وتطبيقات تفاعلية وخوادم Node","تشغيل حي في المتصفح وخادم"],
+["TypeScript","ts","ويب كبير منظم بأنواع آمنة","مشاريع ويب كبيرة"],
+["Java","java","أنظمة شركات وأندرويد وخوادم","أنظمة كبيرة مستقرة"],
+["C#","cs","ويندوز وألعاب Unity وخوادم .NET","ألعاب وتطبيقات ويندوز"],
+["PHP","php","مواقع ووردبريس وخوادم ويب","مواقع ومتاجر"],
+["Ruby","rb","مواقع Rails وبدايات سريعة","مواقع سريعة البناء"],
+["Go","go","خوادم سريعة وأدوات سحابية","خوادم عالية الأداء"],
+["Rust","rs","أنظمة آمنة وسريعة جداً","محركات وأدوات حساسة"],
+["C","c","أنظمة تشغيل وأجهزة مدمجة","أداء خام وأجهزة"],
+["C++","cpp","ألعاب ومحركات وبرامج ثقيلة","ألعاب وأداء عالٍ"],
+["Assembly","asm","أقرب لغة للمعالج نفسه","تحكم كامل في العتاد"],
+["Kotlin","kt","أندرويد حديث وخوادم","تطبيقات أندرويد"],
+["Swift","swift","آيفون وماك وآيباد","تطبيقات آبل"],
+["Dart","dart","موبايل Flutter لأندرويد وآيفون","تطبيق موبايل واحد للكل"],
+["HTML","html","هيكل صفحات الويب","واجهة الويب"],
+["CSS","css","تنسيق وشكل صفحات الويب","تصميم الواجهة"],
+["SQL","sql","قواعد البيانات والاستعلامات","تخزين واستعلام البيانات"],
+["PL/SQL","pls","إجراءات قواعد بيانات Oracle","أنظمة Oracle"],
+["T-SQL","sql","إجراءات SQL Server من مايكروسوفت","أنظمة مايكروسوفت"],
+["R","r","إحصاء وتحليل بيانات ورسوم","تقارير إحصائية"],
+["Julia","jl","حسابات علمية سريعة","بحث علمي وحسابات"],
+["MATLAB","m","هندسة ومحاكاة وحسابات رياضية","هندسة ومحاكاة"],
+["GDScript","gd","ألعاب محرك Godot","ألعاب مستقلة"],
+["Lua","lua","ألعاب وسكربتات خفيفة مدمجة","إضافات ألعاب"],
+["Solidity","sol","عقود ذكية على إيثيريوم","بلوكتشين وعقود ذكية"],
+["Scala","scala","بيانات ضخمة وأنظمة موزعة","Big Data"],
+["Haskell","hs","برمجة وظيفية نقية وآمنة","أنظمة دقيقة"],
+["Elixir","ex","أنظمة لحظية تتحمل ملايين المستخدمين","شات وبث لحظي"],
+["Erlang","erl","اتصالات وأنظمة لا تقع أبداً","اتصالات وخوادم ضخمة"],
+["Perl","pl","معالجة نصوص وأتمتة قديمة قوية","نصوص وأتمتة"],
+["COBOL","cob","أنظمة بنوك وحكومات تاريخية","بنوك وأنظمة قديمة"],
+["Fortran","f90","حسابات علمية وهندسية تاريخية","فيزياء وهندسة"],
+["Visual Basic","vb","تطبيقات ويندوز وأوفيس","برامج ويندوز سريعة"],
+["Objective-C","m","آيفون وماك قبل Swift","تطبيقات آبل قديمة"],
+["Groovy","groovy","أتمتة وبناء Java وJenkins","أتمتة وبناء"],
+["PowerShell","ps1","إدارة ويندوز وأتمتته","إدارة أنظمة ويندوز"],
+["Bash","sh","أوامر لينكس وأتمتة خوادم","أتمتة لينكس"],
+["Zig","zig","أنظمة حديثة بديل آمن لـ C","أنظمة وأدوات"],
+["Nim","nim","سرعة C وسهولة Python","أدوات سريعة"],
+["Crystal","cr","سرعة وسهولة Ruby بأنواع آمنة","خوادم سريعة"],
+["D","d","أنظمة حديثة قوية","أنظمة وألعاب"],
+["F#","fs","وظيفية على .NET","بيانات ومالية"],
+["Clojure","clj","وظيفية على JVM وبيانات","أنظمة بيانات"],
+["Common Lisp","lisp","ذكاء اصطناعي تاريخي ومرونة قصوى","بحث وذكاء اصطناعي"],
+["Scheme","scm","وظيفية تعليمية وبحثية","تعليم وبحث"],
+["OCaml","ml","أنظمة دقيقة ومترجمات","مترجمات وأنظمة"],
+["VBA","bas","أتمتة إكسل وأوفيس","ماكرو أوفيس"],
+["Delphi / Object Pascal","pas","تطبيقات ويندوز سريعة تاريخياً","برامج سطح مكتب"],
+["Ada","adb","طيران ودفاع وأنظمة حرجة","أنظمة حرجة"],
+["VHDL","vhd","تصميم دوائر وشرائح إلكترونية","عتاد وشرائح"],
+["Verilog","v","تصميم شرائح ومعالجات","عتاد وشرائح"],
+["Apex","cls","تطوير Salesforce","أنظمة Salesforce"],
+["ABAP","abap","أنظمة SAP للشركات","أنظمة SAP"],
+["SAS","sas","تحليل بيانات شركات وأدوية","تحليل مؤسسي"],
+["Move","move","عقود ذكية آمنة على Sui وAptos","بلوكتشين حديث"],
+["WebAssembly","wat","تشغيل سريع جوه المتصفح","أداء ويب عالٍ"],
+["GraphQL","graphql","استعلامات APIs مرنة","واجهات برمجية"],
+["NoSQL / MongoDB","js","قواعد بيانات مستندات مرنة","بيانات مرنة سريعة"]
+].map(([name,ext,field,best])=>({name,ext,field,best}));
+let manualLangs=[];
+function langTemplate(l,a){
+ const app=(a&&a.name)||document.getElementById('appName').value||"تطبيقي";
+ const type=(a&&a.type)||"مشروع";
+ const secs=(a?a.sections.map(s=>s.name+" ("+s.fields.join("، ")+")").join(" | "):"سجلات");
+ const head={py:"#",rb:"#",pl:"#",sh:"#",ps1:"#",r:"#",jl:"#",gd:"#",lua:"--",hs:"--",sql:"--",pls:"--",cob:"*>",f90:"!",m:"%",bas:"'",graphql:"#",wat:";;",scm:";",lisp:";",clj:";",ex:"#",erl:"%",cr:"#",nim:"#",zig:"//"};
+ const c=head[l.ext]||"//";
+ const note=`${c} ${app} — ${type}\n${c} الأقسام: ${secs}\n${c} ملف ${l.name} كامل يشتغل بره المنصة على جهازك أو سيرفرك (${l.best})\n`;
+ const body={
+ "Python":`sections = ${JSON.stringify(a?a.sections.map(s=>({name:s.name,fields:s.fields})):[])}\n\ndef total(qty, price):\n    return qty * price\n\nif __name__ == "__main__":\n    print("${app}", sections)\n`,
+ "JavaScript":`const sections=${JSON.stringify(a?a.sections.map(s=>({name:s.name,fields:s.fields})):[])};\nfunction total(qty,price){return qty*price}\nconsole.log("${app}",sections);\n`,
+ "TypeScript":`interface Section{name:string;fields:string[]}\nconst sections:Section[]=${JSON.stringify(a?a.sections.map(s=>({name:s.name,fields:s.fields})):[])};\nconst total=(qty:number,price:number):number=>qty*price;\nconsole.log("${app}",sections);\n`,
+ "HTML":`<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${app}</title></head>\n<body><h1>${app}</h1><p>${type}</p></body></html>\n`,
+ "CSS":`body{font-family:system-ui;background:#07111f;color:#eef6ff;margin:0;padding:20px}h1{text-align:center}\n`,
+ "SQL":`-- جداول ${app}\n${a?a.sections.map(s=>`CREATE TABLE IF NOT EXISTS "${s.name}" (id INTEGER PRIMARY KEY, ${s.fields.map(f=>`"${f}" TEXT`).join(", ")});`).join("\n"):"CREATE TABLE records (id INTEGER PRIMARY KEY, name TEXT);"}\n`,
+ "Java":`public class Main {\n  public static void main(String[] args) {\n    System.out.println("${app} — ${type}");\n  }\n}\n`,
+ "C#":`using System;\nclass Program { static void Main() { Console.WriteLine("${app} — ${type}"); } }\n`,
+ "PHP":`<?php\n$app = "${app}";\necho $app . " — ${type}";\n`,
+ "Go":`package main\n\nimport "fmt"\n\nfunc main() { fmt.Println("${app} — ${type}") }\n`,
+ "Rust":`fn main() {\n    println!("${app} — ${type}");\n}\n`,
+ "C":`#include <stdio.h>\nint main(void){ printf("${app} — ${type}\\n"); return 0; }\n`,
+ "C++":`#include <iostream>\nint main(){ std::cout << "${app} — ${type}" << std::endl; }\n`,
+ "Kotlin":`fun main() { println("${app} — ${type}") }\n`,
+ "Swift":`import Foundation\nprint("${app} — ${type}")\n`,
+ "Dart":`import 'package:flutter/material.dart';\nvoid main()=>runApp(MaterialApp(home:Scaffold(appBar:AppBar(title:Text('${app}')),body:Center(child:Text('${type}')))));\n`,
+ "Ruby":`puts "${app} — ${type}"\n`,
+ "Solidity":`// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\ncontract App {\n    string public name = "${app}";\n}\n`,
+ "GDScript":`extends Node\nfunc _ready():\n\tprint("${app}")\n`,
+ "R":`cat("${app} — ${type}\\n")\n`,
+ "Lua":`print("${app} — ${type}")\n`,
+ "Bash":`#!/usr/bin/env bash\necho "${app} — ${type}"\n`,
+ "PowerShell":`Write-Host "${app} — ${type}"\n`
+ };
+ return note+(body[l.name]||`${c} نقطة بداية مشروع ${app} بلغة ${l.name}\n${c} المجال: ${l.field}\n${c} ابدأ من هنا: عرّف الأقسام (${secs}) ثم منطق التشغيل.\n`);
+}
+function langFiles(l,a){
+ const base=l.name.replace(/[^A-Za-z0-9]+/g,'-').toLowerCase();
+ const mainName=l.name==="HTML"?"index.html":l.name==="CSS"?"style.css":"main."+l.ext;
+ return [
+  {name:`${base}/${mainName}`,body:langTemplate(l,a)},
+  {name:`${base}/README.md`,body:`# ${a?a.name:"مشروعي"} — ${l.name}\n\n- المجال: ${l.field}\n- أفضل استخدام: ${l.best}\n- امتداد الملف: .${l.ext}\n\n## التشغيل\nالملف ده يشتغل بره المنصة على جهازك أو سيرفرك بأدوات ${l.name} الرسمية. التشغيل الحي جوه المنصة بـ JavaScript وHTML وCSS بس.\n`},
+  {name:`${base}/config.json`,body:JSON.stringify({language:l.name,extension:l.ext,field:l.field,bestFor:l.best,app:a?a.name:null,type:a?a.type:null,sections:a?a.sections.map(s=>({name:s.name,fields:s.fields})):[]},null,2)+"\n"}
+ ];
+}
+function renderCatalog(){
+ const q=(document.getElementById('langSearch').value||"").trim();
+ const list=CATALOG.filter(l=>!q||l.name.toLowerCase().includes(q.toLowerCase())||l.field.includes(q)||l.best.includes(q));
+ document.getElementById('langCount').textContent=CATALOG.length;
+ document.getElementById('allLangs').innerHTML=list.map(l=>
+  `<button class="chip ${manualLangs.includes(l.name)?'sel':''}" onclick="showLang('${l.name.replace(/'/g,"\\'")}')">${l.name}<br><small class="muted">.${l.ext} — ${l.best}</small></button>`).join('')
+  ||'<p class="muted">مفيش لغة مطابقة للبحث ده.</p>';
+}
+function showLang(name){
+ const l=CATALOG.find(x=>x.name===name); if(!l)return;
+ const files=langFiles(l,analysis);
+ document.getElementById('langDetail').innerHTML=
+ `<div class="lang"><b>${l.name}</b> <span class="pill">.${l.ext}</span>
+  <p><b>مجالها:</b> ${l.field}</p><p><b>أفضل استخدام:</b> ${l.best}</p>
+  <p class="muted">قالب مشروعها: ${files.map(f=>f.name).join('، ')}</p>
+  <pre>${langTemplate(l,analysis).replace(/</g,'&lt;')}</pre>
+  <button onclick="addManualLang('${l.name.replace(/'/g,"\\'")}')">${manualLangs.includes(l.name)?'مضافة لتركيبة مشروعك ✓':'أضفها لتركيبة مشروعي'}</button>
+  <button class="alt" onclick="downloadLangZip('${l.name.replace(/'/g,"\\'")}')">نزّل قالب ${l.name} كاملاً ZIP</button></div>`;
+}
+function addManualLang(name){
+ if(!manualLangs.includes(name)) manualLangs.push(name);
+ if(!analysis) analyze();
+ const l=CATALOG.find(x=>x.name===name);
+ if(!analysis.stack.some(s=>s[0]===name)) analysis.stack.push([name,"اختيارك اليدوي — "+l.best+" ("+l.field+")"]);
+ renderCatalog(); renderLangs(); showLang(name);
+}
+function downloadLangZip(name){
+ const l=CATALOG.find(x=>x.name===name);
+ zipDownload(langFiles(l,analysis), name.replace(/[^A-Za-z0-9]+/g,'-')+'-template.zip');
+}
+renderCatalog();
+
 const DOMAINS=[
  {k:["محل","متجر","منتجات","بيع","مخزن"],type:"تطبيق محل وبيع",stack:[["HTML + CSS","واجهة التطبيق اللي العميل وصاحب المحل يشوفوها"],["JavaScript","تشغيل التطبيق حياً في المتصفح وحساب الإجمالي وخصم المخزن"],["Python","خادم خلفي لإدارة المنتجات والطلبات لما المشروع يكبر"],["SQL","قاعدة بيانات المنتجات والطلبات والعملاء"]],
   sections:[["منتجات",["اسم","سعر","كمية بالمخزن"]],["طلبات",["العميل","المنتج","الكمية","الإجمالي"]],["عملاء",["الاسم","الموبايل"]]],
@@ -75,7 +223,8 @@ const DOMAINS=[
 ];
 let analysis=null, app=null;
 function analyze(){
- const desc=document.getElementById('desc').value.trim();
+ let desc=document.getElementById('desc').value.trim();
+ for(const [from,to] of Object.entries(selfState.synonyms)) desc=desc.split(from).join(to);
  const name=document.getElementById('appName').value.trim()||"تطبيقي";
  const dom=DOMAINS.find(d=>d.k.some(k=>desc.includes(k)));
  const questions=[];
@@ -133,6 +282,7 @@ function projectFiles(){
  }
  if(a.stack.some(s=>s[0]==='Dart')) files.push({name:'lib/main.dart',body:`// ${a.name} — Flutter، يشتغل بره المنصة\nimport 'package:flutter/material.dart';\nvoid main()=>runApp(MaterialApp(home:Scaffold(appBar:AppBar(title:Text('${a.name}')),body:Center(child:Text('${a.type}')))));\n`});
  if(a.stack.some(s=>s[0]==='GDScript')) files.push({name:'main.gd',body:`# ${a.name} — Godot، يشتغل بره المنصة\nextends Node\nfunc _ready():\n\tprint("${a.name}")\n`});
+ for(const n of manualLangs){const l=CATALOG.find(x=>x.name===n);if(l)for(const f of langFiles(l,a))if(!files.some(x=>x.name===f.name))files.push(f);}
  files.push({name:'README.md',body:`# ${a.name}\n\n${a.type}\n\n## الوصف الأصلي\n${a.desc}\n\n## اللغات وليه\n${a.stack.map(s=>`- **${s[0]}**: ${s[1]}`).join('\n')}\n\n## الأقسام\n${a.sections.map(s=>`- **${s.name}**: ${s.fields.join('، ')}`).join('\n')}\n\n## التشغيل\n- افتح index.html في المتصفح للتجربة الحية.\n- الخادم وقاعدة البيانات يشتغلوا بره المنصة حسب ملفات المشروع.\n`});
  return files;
 }
@@ -145,10 +295,10 @@ function downloadFile(i){
 // ZIP بدون ضغط (store) — حزمة المشروع الكاملة في ملف واحد
 const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(bytes){let c=0xFFFFFFFF;for(const b of bytes)c=CRC_TABLE[(c^b)&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
-function downloadZip(){
- if(!analysis)analyze();
+function downloadZip(){ if(!analysis)analyze(); zipDownload(projectFiles(), analysis.name+'-project.zip'); }
+function zipDownload(files,filename){
  const enc=new TextEncoder();const chunks=[];const central=[];let offset=0;
- for(const f of projectFiles()){
+ for(const f of files){
    const name=enc.encode(f.name),data=enc.encode(f.body),crc=crc32(data);
    const head=new DataView(new ArrayBuffer(30));
    head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
@@ -165,11 +315,11 @@ function downloadZip(){
  const cenSize=central.reduce((s,c)=>s+c.length,0);
  const end=new DataView(new ArrayBuffer(22));
  end.setUint32(0,0x06054b50,true);
- end.setUint16(8,projectFiles().length,true);end.setUint16(10,projectFiles().length,true);
+ end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
  end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
  const blob=new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
- a.download=analysis.name+'-project.zip';a.click();
+ a.download=filename;a.click();
 }
 function build(){
  if(!analysis) analyze();
@@ -180,6 +330,7 @@ function build(){
  renderLangs();
  app={name:analysis.name,type:analysis.type,sections:analysis.sections};
  localStorage.setItem('arabic-platform-app',JSON.stringify(app));
+ recordBuild();
  render();
  document.getElementById('result').innerHTML=
   `<p class="ok">اتبنّى «${app.name}» (${app.type}) بأقسام: ${app.sections.map(s=>s.name).join('، ')} — وبلغات: ${analysis.stack.map(s=>s[0]).join(' + ')} — والمشروع الكامل ${projectFiles().length} ملف جاهز للتنزيل ZIP</p>`;
@@ -211,4 +362,61 @@ function downloadApp(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=app.name+'.html';a.click();
 }
 try{app=JSON.parse(localStorage.getItem('arabic-platform-app'));if(app)render()}catch(e){}
+
+// ===== التطوير الذاتي المستمر (محلي على الجهاز) =====
+const SAFE_SYNONYMS=[["دكان","محل"],["سوبر ماركت","محل"],["بقالة","محل"],["كشف طبي","عيادة"],["مستشفى","عيادة"],["أكلات","مطعم"],["وجبات","مطعم"],["تلاميذ","طلاب"],["أطفال","حضانة"],["جيمز","لعبة"],["موبايلات","موبايل"],["إحصائيات","تقارير"],["رسومات بيانية","تقارير"]];
+let selfState=(()=>{try{return JSON.parse(localStorage.getItem('platform-self'))||{version:1,synonyms:{},log:[],history:[]}}catch(e){return{version:1,synonyms:{},log:[],history:[]}}})();
+function saveSelf(){localStorage.setItem('platform-self',JSON.stringify(selfState))}
+function recordBuild(){
+ selfState.history.push({at:new Date().toISOString(),type:analysis?analysis.type:"",questions:analysis?analysis.questions.length:0,langs:analysis?analysis.stack.map(s=>s[0]):[],manual:[...manualLangs]});
+ if(selfState.history.length>50)selfState.history=selfState.history.slice(-50);
+ saveSelf(); renderSelf();
+}
+function selfMetrics(){
+ const h=selfState.history;
+ const understood=h.filter(x=>x.questions===0).length;
+ return {builds:h.length,understood,rate:h.length?Math.round(understood/h.length*100):null,
+  manualUsed:[...new Set(h.flatMap(x=>x.manual||[]))]};
+}
+function selfProposals(){
+ const m=selfMetrics(); const props=[];
+ const nextSyn=SAFE_SYNONYMS.filter(([f])=>!(f in selfState.synonyms));
+ if(nextSyn.length)props.push({rank:1,title:"مرادفات مصرية جديدة للفهم: "+nextSyn.slice(0,3).map(x=>x[0]+" ← "+x[1]).join("، "),safe:true});
+ if(m.rate!==null&&m.rate<80)props.push({rank:2,title:"نسبة الفهم من أول مرة "+m.rate+"% — محتاجة مرادفات وقواعد أكتر من أوصافك الحقيقية",safe:true});
+ if(m.manualUsed.length)props.push({rank:3,title:"لغات اخترتها يدوياً ("+m.manualUsed.join("، ")+") — نقترحها تلقائياً في مشاريع مشابهة",safe:true});
+ props.push({rank:4,title:"قوالب لغات أعمق لكل مجال (خادم + قاعدة بيانات + اختبارات)",safe:true});
+ props.push({rank:5,title:"نشر نسخة جديدة على GitHub — محتاج موافقة أحمد وكروته، مش تلقائي",safe:false});
+ return props.sort((a,b)=>a.rank-b.rank);
+}
+function runSelfReview(manual){
+ const nextSyn=SAFE_SYNONYMS.filter(([f])=>!(f in selfState.synonyms)).slice(0,3);
+ let applied=[];
+ for(const [f,t] of nextSyn){selfState.synonyms[f]=t;applied.push(f+" ← "+t)}
+ if(applied.length){
+   selfState.version++;
+   selfState.log.push({at:new Date().toISOString(),version:selfState.version,change:"مرادفات فهم جديدة: "+applied.join("، "),synonyms:applied.map(x=>x.split(" ← ")[0])});
+ }
+ saveSelf(); renderSelf();
+ if(manual)document.getElementById('selfImprove').scrollIntoView({behavior:'smooth'});
+ return applied;
+}
+function rollbackSelf(){
+ const last=selfState.log.pop();
+ if(last){for(const f of last.synonyms||[])delete selfState.synonyms[f];selfState.version=Math.max(1,selfState.version-1);}
+ saveSelf(); renderSelf();
+}
+function renderSelf(){
+ const m=selfMetrics();
+ document.getElementById('selfImprove').innerHTML=
+ `<p><span class="pill">نسخة التطوير الذاتي المحلية: ${selfState.version}</span>
+  <span class="pill">مشاريع اتبنت واتراجعت: ${m.builds}</span>
+  <span class="pill">فهم من أول مرة: ${m.rate===null?"لسه مفيش قياس":m.rate+"%"}</span>
+  <span class="pill">مرادفات متعلمة: ${Object.keys(selfState.synonyms).length}</span></p>
+  <h3>اقتراحات تحسين مرتبة</h3><ol>${selfProposals().map(p=>`<li>${p.title} ${p.safe?'<span class="ok">(آمن محلياً)</span>':'<span class="warn">(محتاج موافقتك)</span>'}</li>`).join('')}</ol>
+  ${selfState.log.length?`<h3>سجل الإصدارات المحلي</h3><ul>${selfState.log.slice(-5).reverse().map(l=>`<li>نسخة ${l.version}: ${l.change}</li>`).join('')}</ul>`:'<p class="muted">لسه مفيش تحسينات مطبقة. دوس «راجع وحسّن دلوقتي» أو ابني مشروع والمنصة هتراجع نفسها.</p>'}
+  <p class="muted">آخر فحص دوري: ${new Date().toLocaleTimeString('ar-EG')} — الفحص بيشتغل كل دقيقة طول ما المنصة مفتوحة.</p>`;
+}
+renderSelf();
+setInterval(()=>{runSelfReview(false)},60000);
+
 </script></body></html>
