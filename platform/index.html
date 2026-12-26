@@ -1,49 +1,214 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>منصة البرمجة العربية</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#07111f;color:#eef6ff}
-header{padding:20px;background:linear-gradient(135deg,#0b2a4a,#073b4c)}h1{margin:0 0 6px;font-size:28px}.sub{color:#bfe9ff}
-main{max-width:980px;margin:auto;padding:16px}.card{background:#0d1d33;border:1px solid #1e3a5f;border-radius:16px;padding:16px;margin:14px 0}
-textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b4d73;background:#081426;color:#fff;font-size:16px}
-button{background:#00c2ff;color:#00131f;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;margin:6px 0 6px 6px}
-button.alt{background:#17365c;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.chip{background:#102a47;border-radius:12px;padding:12px}.muted{color:#a9c4de}.ok{color:#7dffb2}pre{white-space:pre-wrap;background:#050d18;padding:12px;border-radius:12px;overflow:auto}
-table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #1e3a5f;padding:8px;text-align:right}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#07111f;color:#eef6ff;line-height:1.6}
+header{padding:28px 18px;background:linear-gradient(135deg,#0b2a4a,#073b4c);text-align:center}
+h1{margin:0 0 6px;font-size:clamp(26px,6vw,40px)}.sub{color:#bfe9ff;font-size:clamp(15px,3.5vw,19px)}
+main{max-width:980px;margin:auto;padding:14px}
+.card{background:#0d1d33;border:1px solid #1e3a5f;border-radius:18px;padding:18px;margin:14px 0}
+.step{display:flex;align-items:center;gap:10px}.num{background:#00c2ff;color:#00131f;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
+h2{margin:4px 0 12px;font-size:clamp(20px,4.5vw,26px)}h3{margin:14px 0 6px}
+label{display:block;margin:10px 0;font-weight:600}
+textarea,input{width:100%;padding:14px;border-radius:12px;border:1px solid #2b4d73;background:#081426;color:#fff;font-size:16px;margin-top:6px}
+button{background:#00c2ff;color:#00131f;border:0;border-radius:12px;padding:14px 20px;font-weight:800;font-size:16px;cursor:pointer;margin:6px 0 6px 6px;min-height:52px}
+button.alt{background:#17365c;color:#fff}button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chip{background:#102a47;border-radius:12px;padding:12px;text-align:center}
+.lang{border:2px solid #00c2ff;background:#0a2c46;border-radius:14px;padding:14px}
+.lang b{font-size:19px}.muted{color:#a9c4de}.ok{color:#7dffb2}.warn{color:#ffd166}
+table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}td,th{border-bottom:1px solid #1e3a5f;padding:9px;text-align:right;white-space:nowrap}
+.pill{display:inline-block;background:#17365c;border-radius:999px;padding:4px 12px;margin:3px}
+@media(max-width:600px){main{padding:10px}.card{padding:15px}button{width:100%;margin:6px 0}.grid{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<header><h1>منصة البرمجة العربية</h1><div class="sub">اكتب بالمصري، والمنصة تبني لك تطبيقاً يشتغل على جهازك. نسخة GitHub القابلة للفتح — V80</div></header>
+<header><h1>منصة البرمجة العربية</h1>
+<div class="sub">اكتب بالمصري، المنصة تحلّل المطلوب، تختار اللغات المناسبة، وتبني مشروعاً كاملاً بملفاته</div></header>
 <main>
-<section class="card"><h2>ابني تطبيقك</h2>
+<section class="card"><div class="step"><span class="num">1</span><h2>اوصف اللي عاوزه بالمصري</h2></div>
 <label>اسم التطبيق<input id="appName" value="تطبيقي"></label>
-<label>اوصف بالمصري<textarea id="desc" rows="4">عاوز تطبيق محل: منتجات فيها اسم وسعر وكمية بالمخزن، وطلبات فيها العميل والمنتج والكمية والإجمالي، ولما أبيع ينقص المخزن</textarea></label>
-<label>لغة البرمجة<select id="lang"></select></label>
-<button onclick="build()">ابني دلوقتي</button><button class="alt" onclick="downloadApp()">نزّل التطبيق كملف واحد</button>
-<p class="muted">البيانات بتتحفظ على الجهاز ده بس. مفيش مزامنة ولا دفع حقيقي في نسخة GitHub دي.</p>
+<label>الوصف<textarea id="desc" rows="4">عاوز تطبيق محل: منتجات فيها اسم وسعر وكمية بالمخزن، وطلبات فيها العميل والمنتج والكمية والإجمالي، ولما أبيع ينقص المخزن</textarea></label>
+<button onclick="analyze()">حلّل المطلوب</button>
+<button onclick="build()">ابني دلوقتي</button>
+<p class="muted">«ابني دلوقتي» بيحلّل ويبني في خطوة واحدة زي ما انت متعود. البيانات بتتحفظ على الجهاز ده بس، مفيش مزامنة ولا دفع حقيقي في نسخة GitHub دي.</p>
 <div id="result"></div></section>
-<section class="card"><h2>لغات البرمجة العالمية</h2><div class="grid" id="langs"></div>
+
+<section class="card" id="analysisCard"><div class="step"><span class="num">2</span><h2>تحليل المطلوب — عدّله قبل البناء</h2></div>
+<div id="analysis"><p class="muted">اضغط «حلّل المطلوب» وهنعرض فهمنا هنا: نوع المشروع والأقسام والحقول والحسابات والحالات والصلاحيات. لو الوصف غامض هنسألك بدل ما نخترع.</p></div></section>
+
+<section class="card"><div class="step"><span class="num">3</span><h2>اللغات المختارة وملفات المشروع الكاملة</h2></div>
+<div id="langs"><p class="muted">بعد التحليل هنختار تركيبة لغات مناسبة لمشروعك ونشرح ليه بالمصري، والمشروع هيتولد كاملاً بعدد الملفات المناسب لطبيعته.</p></div>
+<p class="warn">بصراحة: التشغيل الحي جوه المتصفح بـ JavaScript وHTML وCSS. باقي اللغات ملفات كاملة تشتغل بره المنصة على جهازك أو سيرفرك، مش تشغيل حي هنا.</p>
+<div id="downloads"></div></section>
+
+<section class="card"><div class="step"><span class="num">4</span><h2>التطبيق المتولد — جرّبه هنا</h2></div>
+<div id="preview"><p class="muted">ابني الأول عشان يظهر هنا.</p></div>
+<button class="alt" onclick="downloadApp()">نزّل التطبيق كملف واحد</button></section>
+
+<section class="card"><h2>كل لغات البرمجة العالمية (33)</h2><div class="grid" id="allLangs"></div>
 <p class="muted">JavaScript وHTML وCSS بيشتغلوا في المعاينة. باقي اللغات قالب وهيكل مشروع للتصدير والتشغيل بره المنصة.</p></section>
-<section class="card"><h2>التطبيق المتولد</h2><div id="preview"><p class="muted">ابني الأول عشان يظهر هنا.</p></div></section>
 </main>
 <script>
 const LANGS=["Python","JavaScript","TypeScript","Java","C#","PHP","Ruby","Go","Rust","C","C++","Assembly","Kotlin","Swift","Dart","HTML","CSS","SQL","PL/SQL","T-SQL","R","Julia","MATLAB","GDScript","Lua","Solidity","Scala","Haskell","Elixir","Erlang","Perl","COBOL","Fortran"];
-const sel=document.getElementById('lang');LANGS.forEach(l=>{let o=document.createElement('option');o.textContent=l;sel.appendChild(o)});sel.value="JavaScript";
-document.getElementById('langs').innerHTML=LANGS.map(l=>`<div class="chip">${l}</div>`).join('');
-let app=null;
-function sectionsFrom(t){const s=[];const map=[["منتجات",["اسم","سعر","كمية بالمخزن"]],["طلبات",["العميل","المنتج","الكمية","الإجمالي"]],["عملاء",["الاسم","الموبايل"]],["مصروفات",["البيان","المبلغ","التاريخ"]],["حجوزات",["الاسم","المعاد"]],["كتب",["العنوان","المؤلف"]]];
-map.forEach(([n,f])=>{if(t.includes(n.slice(0,4))||t.includes(n))s.push({name:n,fields:f,rows:[]})});
-return s.length?s:[{name:"سجلات",fields:["الاسم","ملاحظات"],rows:[]}]}
-function build(){const name=document.getElementById('appName').value.trim()||"تطبيقي";const desc=document.getElementById('desc').value;
-app={name,desc,lang:sel.value,sections:sectionsFrom(desc)};localStorage.setItem('arabic-platform-app',JSON.stringify(app));render();
-document.getElementById('result').innerHTML=`<p class="ok">اتبنّى «${name}» بلغة ${app.lang}: ${app.sections.map(s=>s.name).join('، ')}</p>`}
-function render(){if(!app)return;document.getElementById('preview').innerHTML=app.sections.map((s,i)=>`<h3>${s.name}</h3>
+document.getElementById('allLangs').innerHTML=LANGS.map(l=>`<div class="chip">${l}</div>`).join('');
+const DOMAINS=[
+ {k:["محل","متجر","منتجات","بيع","مخزن"],type:"تطبيق محل وبيع",stack:[["HTML + CSS","واجهة التطبيق اللي العميل وصاحب المحل يشوفوها"],["JavaScript","تشغيل التطبيق حياً في المتصفح وحساب الإجمالي وخصم المخزن"],["Python","خادم خلفي لإدارة المنتجات والطلبات لما المشروع يكبر"],["SQL","قاعدة بيانات المنتجات والطلبات والعملاء"]],
+  sections:[["منتجات",["اسم","سعر","كمية بالمخزن"]],["طلبات",["العميل","المنتج","الكمية","الإجمالي"]],["عملاء",["الاسم","الموبايل"]]],
+  calcs:["الإجمالي = الكمية × سعر المنتج","لما يتباع طلب ينقص المخزن، والبيع بأكتر من المتاح يترفض"],
+  states:["الطلب: جديد ← بيتحضر ← اتسلم"],roles:["المالك: كل حاجة","الكاشير: بيع وطلبات، من غير ما يشوف الربح"]},
+ {k:["عيادة","دكتور","مرضى","كشف"],type:"تطبيق عيادة وحجوزات",stack:[["HTML + CSS","واجهة الحجز والاستقبال"],["JavaScript","تشغيل حي في المتصفح وتنبيه المواعيد"],["Python","خادم الحجوزات وملفات المرضى"],["SQL","قاعدة بيانات المرضى والحجوزات"]],
+  sections:[["مرضى",["الاسم","الموبايل","السن"]],["حجوزات",["المريض","المعاد","الحالة"]]],
+  calcs:["منع حجزين في نفس المعاد"],states:["الحجز: مؤكد ← تم الكشف / اتلغى بسبب"],roles:["الدكتور: كل حاجة","الاستقبال: حجوزات بس"]},
+ {k:["مطعم","كافيه","أكل","منيو"],type:"تطبيق مطعم وطلبات",stack:[["HTML + CSS","منيو وواجهة طلب"],["JavaScript","تشغيل حي وحساب الفاتورة"],["Node.js","خادم طلبات سريع لحظي"],["SQL","قاعدة بيانات المنيو والطلبات"]],
+  sections:[["منيو",["الصنف","السعر"]],["طلبات",["العميل","الصنف","الكمية","الإجمالي"]]],
+  calcs:["الإجمالي = الكمية × السعر"],states:["الطلب: جديد ← بيتحضر ← اتسلم"],roles:["المالك: كل حاجة","الكاشير: طلبات بس"]},
+ {k:["مدرسة","طلاب","حصص","حضانة"],type:"تطبيق مدرسة وطلاب",stack:[["HTML + CSS","واجهة الإدارة وولي الأمر"],["JavaScript","تشغيل حي في المتصفح"],["Python","خادم الطلاب والحضور والدرجات"],["SQL","قاعدة بيانات الطلاب والفصول"]],
+  sections:[["طلاب",["الاسم","الفصل","موبايل ولي الأمر"]],["حضور",["الطالب","التاريخ","الحالة"]]],
+  calcs:["نسبة الحضور = أيام الحضور ÷ كل الأيام"],states:["الحضور: حاضر / غايب / متأخر"],roles:["الإدارة: كل حاجة","المدرس: فصله بس"]},
+ {k:["لعبة","جيم","أبطال","معركة"],type:"لعبة",stack:[["HTML + CSS","شاشة اللعبة والقوائم"],["JavaScript","محرك اللعبة حياً في المتصفح"],["GDScript","نسخة Godot لو عاوز تنشرها لعبة مستقلة"],["SQL","حفظ تقدم اللاعبين والنقاط"]],
+  sections:[["لاعبين",["الاسم","النقاط","المستوى"]]],calcs:["المستوى يزيد كل 100 نقطة"],states:["اللاعب: مبتدئ ← محترف"],roles:["اللاعب: حسابه بس"]},
+ {k:["موبايل","أندرويد","آيفون","تطبيق موبايل"],type:"تطبيق موبايل",stack:[["Dart","واجهة موبايل واحدة للأندرويد والآيفون بـ Flutter"],["JavaScript","نسخة ويب للتجربة السريعة في المتصفح"],["Python","خادم خلفي للتطبيق"],["SQL","قاعدة البيانات"]],
+  sections:[["سجلات",["الاسم","ملاحظات"]]],calcs:[],states:[],roles:["المالك: كل حاجة"]},
+ {k:["تقارير","بيانات","تحليل","إحصا"],type:"تطبيق بيانات وتقارير",stack:[["Python","تحليل البيانات والتقارير، أقوى لغة في المجال ده"],["SQL","استعلامات قاعدة البيانات"],["HTML + CSS","عرض التقارير"],["JavaScript","رسوم وتفاعل حي في المتصفح"]],
+  sections:[["بيانات",["البيان","القيمة","التاريخ"]]],calcs:["المجموع والمتوسط تلقائياً"],states:[],roles:["المالك: كل حاجة"]}
+];
+let analysis=null, app=null;
+function analyze(){
+ const desc=document.getElementById('desc').value.trim();
+ const name=document.getElementById('appName').value.trim()||"تطبيقي";
+ const dom=DOMAINS.find(d=>d.k.some(k=>desc.includes(k)));
+ const questions=[];
+ if(desc.length<25) questions.push("الوصف قصير قوي: التطبيق ده لمين وهيعمل إيه بالظبط؟");
+ if(!dom) questions.push("مش واضح نوع المشروع: محل؟ عيادة؟ مطعم؟ مدرسة؟ لعبة؟ اكتب النوع والأقسام اللي عاوزها.");
+ if(!/حساب|إجمالي|مجموع|سعر|ينقص|يزيد/.test(desc)) questions.push("فيه حسابات تلقائية عاوزها؟ زي إجمالي أو خصم مخزن؟ لو لأ سيبها فاضية.");
+ const base=dom||{type:"تطبيق عام (لسه محتاج توضيح)",stack:[["HTML + CSS","الواجهة"],["JavaScript","التشغيل الحي في المتصفح"],["Python","خادم خلفي عند الحاجة"],["SQL","قاعدة البيانات"]],
+   sections:[["سجلات",["الاسم","ملاحظات"]]],calcs:[],states:[],roles:["المالك: كل حاجة"]};
+ analysis={name,desc,type:base.type,stack:base.stack,sections:base.sections.map(s=>({name:s[0],fields:[...s[1]],rows:[]})),
+   calcs:base.calcs,states:base.states,roles:base.roles,questions};
+ renderAnalysis(); renderLangs();
+ document.getElementById('analysisCard').scrollIntoView({behavior:'smooth'});
+ return analysis;
+}
+function renderAnalysis(){
+ const a=analysis;
+ document.getElementById('analysis').innerHTML=
+ `<p><b>نوع المشروع:</b> <span class="pill">${a.type}</span></p>
+  <h3>الأقسام والحقول (عدّلها بفاصلة بين كل حقل)</h3>`+
+  a.sections.map((s,i)=>`<label>${s.name}<input id="sec${i}" value="${s.fields.join('، ')}"></label>`).join('')+
+  (a.calcs.length?`<h3>الحسابات التلقائية</h3>${a.calcs.map(c=>`<span class="pill">${c}</span>`).join('')}`:'')+
+  (a.states.length?`<h3>الحالات</h3>${a.states.map(c=>`<span class="pill">${c}</span>`).join('')}`:'')+
+  `<h3>الصلاحيات</h3>${a.roles.map(c=>`<span class="pill">${c}</span>`).join('')}`+
+  (a.questions.length?`<h3 class="warn">أسئلة قبل ما نخترع</h3><ul>${a.questions.map(q=>`<li>${q}</li>`).join('')}</ul><p class="muted">جاوب في الوصف فوق واضغط «حلّل المطلوب» تاني، أو كمّل بالتعديل اليدوي هنا.</p>`:'<p class="ok">الوصف واضح، جاهز للبناء.</p>');
+}
+function renderLangs(){
+ document.getElementById('langs').innerHTML='<div class="grid">'+analysis.stack.map(([l,why])=>
+  `<div class="lang"><b>${l}</b><p class="muted">${why}</p></div>`).join('')+'</div>';
+ const files=projectFiles();
+ document.getElementById('downloads').innerHTML=
+  `<h3>المشروع الكامل: ${files.length} ملف</h3><p>${files.map(f=>`<span class="pill">${f.name}</span>`).join('')}</p>
+   <button onclick="downloadZip()">نزّل المشروع كاملاً ZIP</button>`+
+  files.map((f,i)=>`<button class="alt" onclick="downloadFile(${i})">نزّل ${f.name}</button>`).join('');
+}
+function projectFiles(){
+ const a=analysis; if(!a) return [];
+ const tables=a.sections.map(s=>`CREATE TABLE IF NOT EXISTS "${s.name}" (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n`+
+   s.fields.map(f=>`  "${f}" TEXT`).join(',\n')+`,\n  created_at TEXT DEFAULT CURRENT_TIMESTAMP\n);`).join('\n\n');
+ const files=[
+  {name:'index.html',body:`<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${a.name}</title><link rel="stylesheet" href="style.css"></head>\n<body><header><h1>${a.name}</h1><p>${a.type}</p></header><main id="app"></main>\n<script src="app.js"><\/script></body></html>\n`},
+  {name:'style.css',body:`*{box-sizing:border-box}body{font-family:system-ui;background:#07111f;color:#eef6ff;margin:0;padding:20px}header{text-align:center}section{background:#0d1d33;border:1px solid #1e3a5f;border-radius:16px;padding:16px;margin:14px auto;max-width:900px}button{background:#00c2ff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}input{padding:12px;border-radius:10px;border:1px solid #2b4d73;background:#081426;color:#fff;margin:4px}\n`},
+  {name:'app.js',body:`// ${a.name} — ${a.type}\nconst sections=${JSON.stringify(a.sections.map(s=>({name:s.name,fields:s.fields})),null,2)};\nlet data=JSON.parse(localStorage.getItem('${a.name}-data')||'{}');\nfunction save(){localStorage.setItem('${a.name}-data',JSON.stringify(data))}\nfunction render(){document.getElementById('app').innerHTML=sections.map((s,i)=>'<section><h2>'+s.name+'</h2>'+(data[s.name]||[]).map(r=>'<p>'+r.join(' | ')+'</p>').join('')+s.fields.map((f,k)=>'<input id="f'+i+'-'+k+'" placeholder="'+f+'">').join('')+'<button onclick="addRow('+i+')">إضافة</button></section>').join('')}\nfunction addRow(i){const s=sections[i];const row=s.fields.map((f,k)=>document.getElementById('f'+i+'-'+k).value);(data[s.name]=data[s.name]||[]).push(row);save();render()}\nrender();\n`},
+  {name:'database/schema.sql',body:`-- قاعدة بيانات ${a.name}\n${tables}\n`},
+  {name:'config.json',body:JSON.stringify({name:a.name,type:a.type,languages:a.stack.map(s=>s[0]),sections:a.sections.map(s=>({name:s.name,fields:s.fields})),calculations:a.calcs,states:a.states,roles:a.roles},null,2)+'\n'},
+  {name:'.env.example',body:`# انسخ الملف ده باسم .env وحط قيمك، من غير ما ترفع .env على GitHub\nPORT=8000\nDATABASE_URL=sqlite:///app.db\n`},
+  {name:'.gitignore',body:`.env\n__pycache__/\nnode_modules/\n*.db\n`}
+ ];
+ if(a.stack.some(s=>s[0]==='Python')){
+   files.push({name:'server.py',body:`# خادم ${a.name} — شغّله بره المنصة: python server.py\nimport sqlite3, json\nfrom http.server import HTTPServer, SimpleHTTPRequestHandler\n\ndef init_db():\n    db = sqlite3.connect("app.db")\n    db.executescript(open("database/schema.sql", encoding="utf-8").read())\n    db.commit(); db.close()\n\nif __name__ == "__main__":\n    init_db()\n    print("شغال على http://localhost:8000")\n    HTTPServer(("", 8000), SimpleHTTPRequestHandler).serve_forever()\n`});
+   files.push({name:'requirements.txt',body:`# لا مكتبات خارجية مطلوبة للتشغيل الأساسي\n`});
+ }
+ if(a.stack.some(s=>s[0]==='Node.js')){
+   files.push({name:'server.js',body:`// خادم ${a.name} — شغّله بره المنصة: node server.js\nconst http=require('http');const fs=require('fs');const path=require('path');\nhttp.createServer((req,res)=>{const f=req.url==='/'?'index.html':req.url.slice(1);fs.readFile(path.join(__dirname,f),(e,d)=>{if(e){res.writeHead(404);res.end('مش موجود')}else res.end(d)})}).listen(8000);\nconsole.log('http://localhost:8000');\n`});
+   files.push({name:'package.json',body:JSON.stringify({name:'app',version:'1.0.0',scripts:{start:'node server.js'}},null,2)+'\n'});
+ }
+ if(a.stack.some(s=>s[0]==='Dart')) files.push({name:'lib/main.dart',body:`// ${a.name} — Flutter، يشتغل بره المنصة\nimport 'package:flutter/material.dart';\nvoid main()=>runApp(MaterialApp(home:Scaffold(appBar:AppBar(title:Text('${a.name}')),body:Center(child:Text('${a.type}')))));\n`});
+ if(a.stack.some(s=>s[0]==='GDScript')) files.push({name:'main.gd',body:`# ${a.name} — Godot، يشتغل بره المنصة\nextends Node\nfunc _ready():\n\tprint("${a.name}")\n`});
+ files.push({name:'README.md',body:`# ${a.name}\n\n${a.type}\n\n## الوصف الأصلي\n${a.desc}\n\n## اللغات وليه\n${a.stack.map(s=>`- **${s[0]}**: ${s[1]}`).join('\n')}\n\n## الأقسام\n${a.sections.map(s=>`- **${s.name}**: ${s.fields.join('، ')}`).join('\n')}\n\n## التشغيل\n- افتح index.html في المتصفح للتجربة الحية.\n- الخادم وقاعدة البيانات يشتغلوا بره المنصة حسب ملفات المشروع.\n`});
+ return files;
+}
+function downloadFile(i){
+ const f=projectFiles()[i];
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([f.body],{type:'text/plain;charset=utf-8'}));
+ a.download=f.name.split('/').pop();a.click();
+}
+// ZIP بدون ضغط (store) — حزمة المشروع الكاملة في ملف واحد
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;for(const b of bytes)c=CRC_TABLE[(c^b)&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function downloadZip(){
+ if(!analysis)analyze();
+ const enc=new TextEncoder();const chunks=[];const central=[];let offset=0;
+ for(const f of projectFiles()){
+   const name=enc.encode(f.name),data=enc.encode(f.body),crc=crc32(data);
+   const head=new DataView(new ArrayBuffer(30));
+   head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
+   head.setUint32(14,crc,true);head.setUint32(18,data.length,true);head.setUint32(22,data.length,true);
+   head.setUint16(26,name.length,true);
+   chunks.push(new Uint8Array(head.buffer),name,data);
+   const cen=new DataView(new ArrayBuffer(46));
+   cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);cen.setUint16(8,0x0800,true);
+   cen.setUint32(16,crc,true);cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+   cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+   central.push(new Uint8Array(cen.buffer),name);
+   offset+=30+name.length+data.length;
+ }
+ const cenSize=central.reduce((s,c)=>s+c.length,0);
+ const end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);
+ end.setUint16(8,projectFiles().length,true);end.setUint16(10,projectFiles().length,true);
+ end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+ const blob=new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=analysis.name+'-project.zip';a.click();
+}
+function build(){
+ if(!analysis) analyze();
+ analysis.sections.forEach((s,i)=>{
+   const el=document.getElementById('sec'+i);
+   if(el&&el.value.trim()) s.fields=el.value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+ });
+ renderLangs();
+ app={name:analysis.name,type:analysis.type,sections:analysis.sections};
+ localStorage.setItem('arabic-platform-app',JSON.stringify(app));
+ render();
+ document.getElementById('result').innerHTML=
+  `<p class="ok">اتبنّى «${app.name}» (${app.type}) بأقسام: ${app.sections.map(s=>s.name).join('، ')} — وبلغات: ${analysis.stack.map(s=>s[0]).join(' + ')} — والمشروع الكامل ${projectFiles().length} ملف جاهز للتنزيل ZIP</p>`;
+ document.getElementById('preview').scrollIntoView({behavior:'smooth'});
+}
+function render(){
+ if(!app)return;
+ document.getElementById('preview').innerHTML=app.sections.map((s,i)=>`<h3>${s.name}</h3>
 <table><tr>${s.fields.map(f=>`<th>${f}</th>`).join('')}<th></th></tr>${s.rows.map((r,j)=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}<td><button class="alt" onclick="delRow(${i},${j})">مسح</button></td></tr>`).join('')}</table>
-<div class="grid">${s.fields.map((f,k)=>`<input id="f${i}-${k}" placeholder="${f}">`).join('')}</div><button onclick="addRow(${i})">إضافة ${s.name}</button>`).join('')}
-function addRow(i){const s=app.sections[i];const row=s.fields.map((f,k)=>document.getElementById(`f${i}-${k}`).value);
-if(s.name==="طلبات"){const q=+row[2]||0;const p=app.sections.find(x=>x.name==="منتجات");
-if(p){const prod=p.rows.find(r=>r[0]===row[1]);if(prod){if((+prod[2]||0)<q){alert("الكمية مش كفاية بالمخزن");return}prod[2]=(+prod[2]||0)-q;row[3]=q*(+prod[1]||0)}}}
-s.rows.push(row);localStorage.setItem('arabic-platform-app',JSON.stringify(app));render()}
+<div class="grid">${s.fields.map((f,k)=>`<input id="f${i}-${k}" placeholder="${f}">`).join('')}</div><button onclick="addRow(${i})">إضافة ${s.name}</button>`).join('');
+}
+function addRow(i){
+ const s=app.sections[i];
+ const row=s.fields.map((f,k)=>document.getElementById(`f${i}-${k}`).value);
+ if(s.name==="طلبات"){
+   const q=+row[2]||0;
+   const p=app.sections.find(x=>x.name==="منتجات");
+   if(p){const prod=p.rows.find(r=>r[0]===row[1]);
+     if(prod){if((+prod[2]||0)<q){alert("الكمية مش كفاية بالمخزن");return}
+       prod[2]=(+prod[2]||0)-q;row[3]=q*(+prod[1]||0);}}
+ }
+ s.rows.push(row);
+ localStorage.setItem('arabic-platform-app',JSON.stringify(app));render();
+}
 function delRow(i,j){app.sections[i].rows.splice(j,1);localStorage.setItem('arabic-platform-app',JSON.stringify(app));render()}
-function downloadApp(){if(!app)build();const blob=new Blob([document.documentElement.outerHTML],{type:'text/html'});
-const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=app.name+'.html';a.click()}
-try{app=JSON.parse(localStorage.getItem('arabic-platform-app'));render()}catch(e){}
+function downloadApp(){
+ if(!app)build();
+ const blob=new Blob([document.documentElement.outerHTML],{type:'text/html'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=app.name+'.html';a.click();
+}
+try{app=JSON.parse(localStorage.getItem('arabic-platform-app'));if(app)render()}catch(e){}
 </script></body></html>
